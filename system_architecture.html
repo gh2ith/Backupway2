@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bridgeway — System Architecture</title>
+    <meta name="description" content="System Architecture documentation for Bridgeway Internship Management System including ER diagrams, class structure, and database design.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════ */
+        /*  CSS CUSTOM PROPERTIES & RESET              */
+        /* ═══════════════════════════════════════════ */
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a2035;
+            --bg-card-hover: #1f2847;
+            --border-subtle: rgba(99, 132, 255, 0.12);
+            --border-glow: rgba(99, 132, 255, 0.3);
+            --text-primary: #e8ecf4;
+            --text-secondary: #8b95b0;
+            --text-muted: #5a6480;
+            --accent-blue: #6384ff;
+            --accent-cyan: #38bdf8;
+            --accent-purple: #a78bfa;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-rose: #fb7185;
+            --accent-orange: #fb923c;
+            --gradient-hero: linear-gradient(135deg, #6384ff 0%, #a78bfa 50%, #38bdf8 100%);
+            --gradient-card: linear-gradient(145deg, rgba(99,132,255,0.06) 0%, rgba(167,139,250,0.04) 100%);
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.4);
+            --shadow-glow: 0 0 30px rgba(99, 132, 255, 0.15);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --transition-smooth: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0; padding: 0; box-sizing: border-box;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  AMBIENT BACKGROUND EFFECTS                 */
+        /* ═══════════════════════════════════════════ */
+        .ambient-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            overflow: hidden;
+        }
+        .ambient-bg .orb {
+            position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.15;
+            animation: float-orb 20s ease-in-out infinite;
+        }
+        .ambient-bg .orb:nth-child(1) {
+            width: 600px; height: 600px; background: var(--accent-blue);
+            top: -10%; left: -5%; animation-delay: 0s;
+        }
+        .ambient-bg .orb:nth-child(2) {
+            width: 500px; height: 500px; background: var(--accent-purple);
+            top: 40%; right: -10%; animation-delay: -7s;
+        }
+        .ambient-bg .orb:nth-child(3) {
+            width: 400px; height: 400px; background: var(--accent-cyan);
+            bottom: -5%; left: 30%; animation-delay: -14s;
+        }
+        @keyframes float-orb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  LAYOUT                                     */
+        /* ═══════════════════════════════════════════ */
+        .container {
+            max-width: 1320px; margin: 0 auto; padding: 0 24px;
+            position: relative; z-index: 1;
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  HERO SECTION                               */
+        /* ═══════════════════════════════════════════ */
+        .hero {
+            padding: 80px 0 60px; text-align: center;
+        }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(99, 132, 255, 0.1); border: 1px solid var(--border-subtle);
+            border-radius: 100px; padding: 8px 20px; margin-bottom: 24px;
+            font-size: 0.8rem; font-weight: 600; color: var(--accent-blue);
+            letter-spacing: 0.08em; text-transform: uppercase;
+            animation: fadeInDown 0.6s ease-out;
+        }
+        .hero-badge .dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent-emerald);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+        .hero h1 {
+            font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 900;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1.15; margin-bottom: 16px;
+            animation: fadeInUp 0.7s ease-out 0.1s both;
+        }
+        .hero p {
+            font-size: 1.1rem; color: var(--text-secondary); max-width: 680px;
+            margin: 0 auto 40px; animation: fadeInUp 0.7s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  TAB NAVIGATION                             */
+        /* ═══════════════════════════════════════════ */
+        .tab-nav {
+            display: flex; justify-content: center; gap: 6px; margin-bottom: 48px;
+            background: var(--bg-secondary); border: 1px solid var(--border-subtle);
+            border-radius: 14px; padding: 6px; max-width: 680px; margin-left: auto; margin-right: auto;
+            animation: fadeInUp 0.7s ease-out 0.3s both;
+        }
+        .tab-btn {
+            flex: 1; padding: 14px 20px; border: none; background: transparent;
+            color: var(--text-secondary); font-family: 'Inter', sans-serif;
+            font-size: 0.88rem; font-weight: 600; border-radius: 10px;
+            cursor: pointer; transition: var(--transition-smooth);
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .tab-btn:hover { color: var(--text-primary); background: rgba(99,132,255,0.08); }
+        .tab-btn.active {
+            background: var(--accent-blue); color: #fff;
+            box-shadow: 0 4px 20px rgba(99,132,255,0.35);
+        }
+        .tab-btn svg { width: 18px; height: 18px; }
+
+        .tab-panel { display: none; animation: fadeInUp 0.5s ease-out; }
+        .tab-panel.active { display: block; }
+
+        /* ═══════════════════════════════════════════ */
+        /*  SECTION HEADINGS                           */
+        /* ═══════════════════════════════════════════ */
+        .section-header {
+            text-align: center; margin-bottom: 48px;
+        }
+        .section-header h2 {
+            font-size: 2rem; font-weight: 800; margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+        .section-header p {
+            color: var(--text-secondary); font-size: 1rem; max-width: 600px; margin: 0 auto;
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  ER DIAGRAM  (Canvas-based interactive)     */
+        /* ═══════════════════════════════════════════ */
+        .er-canvas-wrapper {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden; position: relative;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 32px;
+        }
+        .er-toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 20px; background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .er-toolbar-title {
+            font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);
+            text-transform: uppercase; letter-spacing: 0.06em;
+        }
+        .er-toolbar-controls { display: flex; gap: 8px; }
+        .er-toolbar-controls button {
+            width: 34px; height: 34px; border: 1px solid var(--border-subtle);
+            background: rgba(99,132,255,0.06); border-radius: 8px;
+            color: var(--text-secondary); cursor: pointer; display: flex;
+            align-items: center; justify-content: center; font-size: 1.1rem;
+            transition: var(--transition-smooth);
+        }
+        .er-toolbar-controls button:hover {
+            background: var(--accent-blue); color: #fff;
+            border-color: var(--accent-blue);
+        }
+        #er-canvas {
+            width: 100%; height: 650px; display: block; cursor: grab;
+        }
+        #er-canvas:active { cursor: grabbing; }
+
+        .er-legend {
+            display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+            padding: 16px 20px; background: rgba(0,0,0,0.15);
+            border-top: 1px solid var(--border-subtle);
+        }
+        .er-legend-item {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.8rem; color: var(--text-secondary);
+        }
+        .er-legend-swatch {
+            width: 14px; height: 14px; border-radius: 4px;
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  CLASS DIAGRAM CARDS                        */
+        /* ═══════════════════════════════════════════ */
+        .class-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px; margin-bottom: 40px;
+        }
+        .class-card {
+            background: var(--gradient-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden; transition: var(--transition-smooth);
+        }
+        .class-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-glow);
+        }
+        .class-card-header {
+            padding: 18px 22px; display: flex; align-items: center; gap: 12px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .class-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; font-weight: 700; color: #fff;
+            flex-shrink: 0;
+        }
+        .class-card-header h3 {
+            font-size: 1.05rem; font-weight: 700;
+        }
+        .class-card-header .class-type {
+            font-size: 0.72rem; font-weight: 500; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.06em;
+        }
+        .class-card-body { padding: 0; }
+        .class-section-title {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.08em; color: var(--text-muted);
+            padding: 12px 22px 6px;
+        }
+        .class-prop {
+            display: flex; align-items: center; gap: 10px;
+            padding: 6px 22px; font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+        .class-prop:hover { background: rgba(99,132,255,0.04); }
+        .class-prop:last-child { padding-bottom: 14px; }
+        .prop-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem; font-weight: 600;
+            padding: 2px 7px; border-radius: 4px;
+            flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        .prop-badge.pk { background: rgba(251,191,36,0.15); color: var(--accent-amber); }
+        .prop-badge.fk { background: rgba(56,189,248,0.15); color: var(--accent-cyan); }
+        .prop-badge.nav { background: rgba(167,139,250,0.15); color: var(--accent-purple); }
+        .prop-type {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem; color: var(--accent-emerald); flex-shrink: 0;
+        }
+        .prop-name {
+            color: var(--text-primary); font-weight: 500;
+        }
+        .prop-nullable {
+            font-size: 0.7rem; color: var(--text-muted); margin-left: auto;
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  DATABASE SCHEMA TABLES                     */
+        /* ═══════════════════════════════════════════ */
+        .db-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 20px; margin-bottom: 40px;
+        }
+        .db-table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden; transition: var(--transition-smooth);
+        }
+        .db-table-card:hover {
+            border-color: var(--border-glow);
+            box-shadow: var(--shadow-glow);
+        }
+        .db-table-header {
+            padding: 16px 22px; display: flex; align-items: center; gap: 12px;
+            background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border-subtle);
+        }
+        .db-table-icon {
+            width: 36px; height: 36px; border-radius: 8px;
+            background: rgba(52,211,153,0.12); color: var(--accent-emerald);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; flex-shrink: 0;
+        }
+        .db-table-header h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem; font-weight: 600;
+        }
+        .db-table-header .row-engine {
+            margin-left: auto; font-size: 0.7rem; color: var(--text-muted);
+            background: rgba(99,132,255,0.08); padding: 3px 10px;
+            border-radius: 6px; font-weight: 500;
+        }
+        .db-schema-table {
+            width: 100%; border-collapse: collapse;
+        }
+        .db-schema-table thead th {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--text-muted);
+            padding: 10px 18px; text-align: left;
+            background: rgba(0,0,0,0.1); border-bottom: 1px solid var(--border-subtle);
+        }
+        .db-schema-table tbody tr {
+            border-bottom: 1px solid rgba(99,132,255,0.05);
+            transition: background 0.2s;
+        }
+        .db-schema-table tbody tr:hover { background: rgba(99,132,255,0.04); }
+        .db-schema-table tbody tr:last-child { border-bottom: none; }
+        .db-schema-table td {
+            padding: 8px 18px; font-size: 0.83rem;
+        }
+        .db-schema-table td:nth-child(1) {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500; color: var(--text-primary);
+        }
+        .db-schema-table td:nth-child(2) {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-cyan); font-size: 0.78rem;
+        }
+        .db-schema-table td:nth-child(3) { text-align: center; }
+        .key-icon {
+            display: inline-flex; padding: 2px 8px; border-radius: 4px;
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em;
+        }
+        .key-icon.pk-key { background: rgba(251,191,36,0.15); color: var(--accent-amber); }
+        .key-icon.fk-key { background: rgba(56,189,248,0.15); color: var(--accent-cyan); }
+        .key-icon.uq-key { background: rgba(167,139,250,0.15); color: var(--accent-purple); }
+        .nullable-yes { color: var(--text-muted); font-size: 0.78rem; }
+        .nullable-no { color: var(--accent-rose); font-size: 0.78rem; font-weight: 600; }
+
+        /* ═══════════════════════════════════════════ */
+        /*  RELATIONSHIPS TABLE                        */
+        /* ═══════════════════════════════════════════ */
+        .rel-table-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden; margin-bottom: 40px;
+        }
+        .rel-table-wrapper .rel-header {
+            padding: 18px 24px; background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .rel-table-wrapper .rel-header h3 {
+            font-size: 1rem; font-weight: 700;
+        }
+        .rel-table {
+            width: 100%; border-collapse: collapse;
+        }
+        .rel-table thead th {
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.06em; color: var(--text-muted);
+            padding: 12px 20px; text-align: left;
+            background: rgba(0,0,0,0.1); border-bottom: 1px solid var(--border-subtle);
+        }
+        .rel-table tbody tr {
+            border-bottom: 1px solid rgba(99,132,255,0.05);
+            transition: background 0.2s;
+        }
+        .rel-table tbody tr:hover { background: rgba(99,132,255,0.04); }
+        .rel-table td { padding: 10px 20px; font-size: 0.85rem; }
+        .rel-entity {
+            font-weight: 600; color: var(--accent-blue);
+        }
+        .rel-card-badge {
+            display: inline-flex; padding: 3px 10px; border-radius: 6px;
+            font-size: 0.72rem; font-weight: 600;
+            background: rgba(167,139,250,0.12); color: var(--accent-purple);
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  STATS BAR                                  */
+        /* ═══════════════════════════════════════════ */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px; margin-bottom: 48px;
+        }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md); padding: 20px 22px;
+            text-align: center; transition: var(--transition-smooth);
+        }
+        .stat-card:hover {
+            border-color: var(--border-glow); transform: translateY(-2px);
+        }
+        .stat-number {
+            font-size: 2rem; font-weight: 800;
+            background: var(--gradient-hero);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label {
+            font-size: 0.78rem; color: var(--text-muted); font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px;
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  FOOTER                                     */
+        /* ═══════════════════════════════════════════ */
+        .footer {
+            text-align: center; padding: 40px 0 60px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted); font-size: 0.82rem;
+        }
+
+        /* ═══════════════════════════════════════════ */
+        /*  RESPONSIVE                                 */
+        /* ═══════════════════════════════════════════ */
+        @media (max-width: 768px) {
+            .class-grid, .db-grid { grid-template-columns: 1fr; }
+            .tab-nav { flex-direction: column; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            #er-canvas { height: 450px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Ambient Background -->
+<div class="ambient-bg">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  HERO                                       -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-badge"><span class="dot"></span> Technical Documentation</div>
+        <h1>System Architecture</h1>
+        <p>The system architecture is represented through the entity relationship model, class structure, and database design shown below.</p>
+
+        <!-- Stats -->
+        <div class="stats-bar">
+            <div class="stat-card"><div class="stat-number">9</div><div class="stat-label">Entities</div></div>
+            <div class="stat-card"><div class="stat-number">13</div><div class="stat-label">Relationships</div></div>
+            <div class="stat-card"><div class="stat-number">62</div><div class="stat-label">Attributes</div></div>
+            <div class="stat-card"><div class="stat-number">16</div><div class="stat-label">Foreign Keys</div></div>
+            <div class="stat-card"><div class="stat-number">9</div><div class="stat-label">Tables</div></div>
+        </div>
+
+        <!-- Tabs -->
+        <nav class="tab-nav" id="tab-nav">
+            <button class="tab-btn active" data-tab="er" id="tab-er-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M8.6 7.4L15.4 16.6"/><path d="M8.6 4.6L15.4 4.6"/></svg>
+                ER Diagram
+            </button>
+            <button class="tab-btn" data-tab="class" id="tab-class-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                Class Structure
+            </button>
+            <button class="tab-btn" data-tab="db" id="tab-db-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                Database Design
+            </button>
+        </nav>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  TAB: ER DIAGRAM                            -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="tab-panel active" id="tab-er">
+    <div class="container">
+        <div class="section-header">
+            <h2>Entity Relationship Diagram</h2>
+            <p>Interactive ER diagram showing all entities, attributes, and relationships in the Bridgeway system. Drag to pan, scroll to zoom.</p>
+        </div>
+        <div class="er-canvas-wrapper">
+            <div class="er-toolbar">
+                <span class="er-toolbar-title">ER Model — Chen Notation</span>
+                <div class="er-toolbar-controls">
+                    <button onclick="erZoom(1.15)" title="Zoom In" id="er-zoom-in">+</button>
+                    <button onclick="erZoom(0.87)" title="Zoom Out" id="er-zoom-out">−</button>
+                    <button onclick="erReset()" title="Reset View" id="er-reset">⟳</button>
+                </div>
+            </div>
+            <canvas id="er-canvas"></canvas>
+            <div class="er-legend">
+                <div class="er-legend-item"><div class="er-legend-swatch" style="background:#5b8af5;"></div> Entity</div>
+                <div class="er-legend-item"><div class="er-legend-swatch" style="background:#34d399; transform: rotate(45deg);"></div> Relationship</div>
+                <div class="er-legend-item"><div class="er-legend-swatch" style="background:#fbbf24; border-radius:50%;"></div> Primary Key</div>
+                <div class="er-legend-item"><div class="er-legend-swatch" style="background:#a5b4cf; border-radius:50%; border:1px dashed #7b8daa;"></div> Attribute</div>
+            </div>
+        </div>
+
+        <!-- Relationships Table -->
+        <div class="rel-table-wrapper">
+            <div class="rel-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-purple)" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <h3>Relationship Summary</h3>
+            </div>
+            <table class="rel-table">
+                <thead>
+                    <tr>
+                        <th>From Entity</th>
+                        <th>Relationship</th>
+                        <th>To Entity</th>
+                        <th>Cardinality</th>
+                        <th>FK Constraint</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><span class="rel-entity">User</span></td><td>Has Account</td><td><span class="rel-entity">Student</span></td><td><span class="rel-card-badge">1 : 0..1</span></td><td>Shared PK</td></tr>
+                    <tr><td><span class="rel-entity">User</span></td><td>Has Account</td><td><span class="rel-entity">Company</span></td><td><span class="rel-card-badge">1 : 0..1</span></td><td>Shared PK</td></tr>
+                    <tr><td><span class="rel-entity">User</span></td><td>Has Account</td><td><span class="rel-entity">Supervisor</span></td><td><span class="rel-card-badge">1 : 0..1</span></td><td>Shared PK</td></tr>
+                    <tr><td><span class="rel-entity">User</span></td><td>Belongs To</td><td><span class="rel-entity">College</span></td><td><span class="rel-card-badge">N : 1</span></td><td>fk_user_college</td></tr>
+                    <tr><td><span class="rel-entity">Student</span></td><td>Enrolls</td><td><span class="rel-entity">College</span></td><td><span class="rel-card-badge">N : 1</span></td><td>fk_student_college</td></tr>
+                    <tr><td><span class="rel-entity">Supervisor</span></td><td>Belongs To</td><td><span class="rel-entity">College</span></td><td><span class="rel-card-badge">N : 1</span></td><td>fk_supervisor_college</td></tr>
+                    <tr><td><span class="rel-entity">Supervisor</span></td><td>Supervises</td><td><span class="rel-entity">Student</span></td><td><span class="rel-card-badge">1 : N</span></td><td>fk_student_super</td></tr>
+                    <tr><td><span class="rel-entity">Company</span></td><td>Posts</td><td><span class="rel-entity">InternshipOpportunity</span></td><td><span class="rel-card-badge">1 : N</span></td><td>fk_internship_comp</td></tr>
+                    <tr><td><span class="rel-entity">Student</span></td><td>Submits App</td><td><span class="rel-entity">Application</span></td><td><span class="rel-card-badge">1 : N</span></td><td>fk_application_std</td></tr>
+                    <tr><td><span class="rel-entity">Company</span></td><td>Receives App</td><td><span class="rel-entity">Application</span></td><td><span class="rel-card-badge">1 : N</span></td><td>fk_application_comp</td></tr>
+                    <tr><td><span class="rel-entity">InternshipOpportunity</span></td><td>Has App</td><td><span class="rel-entity">Application</span></td><td><span class="rel-card-badge">1 : N</span></td><td>fk_application_internship</td></tr>
+                    <tr><td><span class="rel-entity">Student</span></td><td>Submits Report</td><td><span class="rel-entity">Report</span></td><td><span class="rel-card-badge">1 : N</span></td><td>student_id</td></tr>
+                    <tr><td><span class="rel-entity">Company</span></td><td>Signs Report</td><td><span class="rel-entity">Report</span></td><td><span class="rel-card-badge">1 : N</span></td><td>fk_report_comp</td></tr>
+                    <tr><td><span class="rel-entity">Supervisor</span></td><td>Reviews Report</td><td><span class="rel-entity">Report</span></td><td><span class="rel-card-badge">1 : N</span></td><td>fk_report_super</td></tr>
+                    <tr><td><span class="rel-entity">Company</span></td><td>Provides Eval</td><td><span class="rel-entity">Evaluation</span></td><td><span class="rel-card-badge">1 : N</span></td><td>comp_id</td></tr>
+                    <tr><td><span class="rel-entity">Student</span></td><td>Receives Eval</td><td><span class="rel-entity">Evaluation</span></td><td><span class="rel-card-badge">1 : N</span></td><td>student_id</td></tr>
+                    <tr><td><span class="rel-entity">Supervisor</span></td><td>Monitors Eval</td><td><span class="rel-entity">Evaluation</span></td><td><span class="rel-card-badge">1 : N</span></td><td>super_id</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  TAB: CLASS STRUCTURE                        -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="tab-panel" id="tab-class">
+    <div class="container">
+        <div class="section-header">
+            <h2>Class Structure</h2>
+            <p>C# model classes used in the ASP.NET Core Razor Pages application with Entity Framework Core navigation properties.</p>
+        </div>
+        <div class="class-grid" id="class-grid">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  TAB: DATABASE DESIGN                        -->
+<!-- ═══════════════════════════════════════════ -->
+<section class="tab-panel" id="tab-db">
+    <div class="container">
+        <div class="section-header">
+            <h2>Database Design</h2>
+            <p>MySQL 8.0 database schema with table definitions, column types, constraints, and foreign key relationships.</p>
+        </div>
+        <div class="db-grid" id="db-grid">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <p>Bridgeway Internship Management System — System Architecture Documentation</p>
+    </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  DATA: Complete schema from the actual project models
+// ═══════════════════════════════════════════════════════
+const entities = [
+    {
+        name: "User", table: "user", color: "#5b8af5",
+        properties: [
+            { name: "UserId", type: "int", key: "PK", nullable: false },
+            { name: "CollegeId", type: "int?", key: "FK", nullable: true },
+            { name: "Email", type: "string?", nullable: true },
+            { name: "Password", type: "string?", nullable: true },
+            { name: "Role", type: "string?", nullable: true },
+        ],
+        navigation: [
+            { name: "College", type: "College?", rel: "N:1" },
+        ],
+        columns: [
+            { col: "user_id", dbType: "INT", key: "PK", nullable: false },
+            { col: "college_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "email", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "password", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "role", dbType: "VARCHAR(45)", key: "", nullable: true },
+        ]
+    },
+    {
+        name: "College", table: "college", color: "#38bdf8",
+        properties: [
+            { name: "CollegeId", type: "int", key: "PK", nullable: false },
+            { name: "CollegeName", type: "string?", nullable: true },
+            { name: "UniName", type: "string?", nullable: true },
+        ],
+        navigation: [
+            { name: "Students", type: "ICollection<Student>", rel: "1:N" },
+            { name: "Supervisors", type: "ICollection<Supervisor>", rel: "1:N" },
+            { name: "Users", type: "ICollection<User>", rel: "1:N" },
+        ],
+        columns: [
+            { col: "college_id", dbType: "INT", key: "PK", nullable: false },
+            { col: "college_name", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "uni-name", dbType: "VARCHAR(45)", key: "", nullable: true },
+        ]
+    },
+    {
+        name: "Supervisor", table: "supervisor", color: "#a78bfa",
+        properties: [
+            { name: "SupervisorId", type: "int", key: "PK", nullable: false },
+            { name: "FullName", type: "string?", nullable: true },
+            { name: "SuperDepartment", type: "string?", nullable: true },
+            { name: "CollegeId", type: "int?", key: "FK", nullable: true },
+        ],
+        navigation: [
+            { name: "Applications", type: "ICollection<Application>", rel: "1:N" },
+            { name: "College", type: "College?", rel: "N:1" },
+            { name: "InternshipOpportunities", type: "ICollection<InternshipOpportunity>", rel: "1:N" },
+            { name: "Reports", type: "ICollection<Report>", rel: "1:N" },
+            { name: "Students", type: "ICollection<Student>", rel: "1:N" },
+        ],
+        columns: [
+            { col: "supervisor_id", dbType: "INT", key: "PK", nullable: false },
+            { col: "full_name", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "super_department", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "college_id", dbType: "INT", key: "FK", nullable: true },
+        ]
+    },
+    {
+        name: "Student", table: "student", color: "#34d399",
+        properties: [
+            { name: "StudentId", type: "int", key: "PK", nullable: false },
+            { name: "SuperId", type: "int?", key: "FK", nullable: true },
+            { name: "ReportId", type: "int?", key: "FK", nullable: true },
+            { name: "CollegeId", type: "int?", key: "FK", nullable: true },
+            { name: "StDepartment", type: "string?", nullable: true },
+            { name: "FullName", type: "string?", nullable: true },
+            { name: "Gpa", type: "float?", nullable: true },
+            { name: "Resume", type: "int?", nullable: true },
+        ],
+        navigation: [
+            { name: "Applications", type: "ICollection<Application>", rel: "1:N" },
+            { name: "College", type: "College?", rel: "N:1" },
+            { name: "InternshipOpportunities", type: "ICollection<InternshipOpportunity>", rel: "1:N" },
+            { name: "Report", type: "Report?", rel: "N:1" },
+            { name: "Super", type: "Supervisor?", rel: "N:1" },
+        ],
+        columns: [
+            { col: "student_id", dbType: "INT", key: "PK", nullable: false },
+            { col: "super_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "report_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "college_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "st_department", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "full_name", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "gpa", dbType: "FLOAT", key: "", nullable: true },
+            { col: "resume", dbType: "INT", key: "", nullable: true },
+        ]
+    },
+    {
+        name: "Company", table: "company", color: "#fb923c",
+        properties: [
+            { name: "CompanyId", type: "int", key: "PK", nullable: false },
+            { name: "CompanyName", type: "string?", nullable: true },
+            { name: "ContactInfo", type: "string?", nullable: true },
+            { name: "Description", type: "string?", nullable: true },
+            { name: "Location", type: "string?", nullable: true },
+        ],
+        navigation: [
+            { name: "Applications", type: "ICollection<Application>", rel: "1:N" },
+            { name: "InternshipOpportunities", type: "ICollection<InternshipOpportunity>", rel: "1:N" },
+            { name: "Reports", type: "ICollection<Report>", rel: "1:N" },
+        ],
+        columns: [
+            { col: "company_id", dbType: "INT", key: "PK", nullable: false },
+            { col: "company_name", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "contact_info", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "description", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "location", dbType: "VARCHAR(45)", key: "", nullable: true },
+        ]
+    },
+    {
+        name: "InternshipOpportunity", table: "internship_opportunity", color: "#fbbf24",
+        properties: [
+            { name: "InternshipId", type: "int", key: "PK", nullable: false },
+            { name: "CompanyId", type: "int?", key: "FK", nullable: true },
+            { name: "SuperId", type: "int?", key: "FK", nullable: true },
+            { name: "Title", type: "string?", nullable: true },
+            { name: "Description", type: "string?", nullable: true },
+            { name: "Deadline", type: "DateTime?", nullable: true },
+            { name: "Requirments", type: "string?", nullable: true },
+            { name: "StdId", type: "int?", key: "FK", nullable: true },
+            { name: "IsClosed", type: "bool?", nullable: true },
+            { name: "Capacity", type: "int?", nullable: true },
+        ],
+        navigation: [
+            { name: "Applications", type: "ICollection<Application>", rel: "1:N" },
+            { name: "Company", type: "Company?", rel: "N:1" },
+            { name: "Std", type: "Student?", rel: "N:1" },
+            { name: "Super", type: "Supervisor?", rel: "N:1" },
+        ],
+        columns: [
+            { col: "internship_id", dbType: "INT", key: "PK", nullable: false },
+            { col: "company_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "super_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "title", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "description", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "deadline", dbType: "DATETIME", key: "", nullable: true },
+            { col: "requirments", dbType: "VARCHAR(45)", key: "", nullable: true },
+            { col: "std_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "is_closed", dbType: "TINYINT(1)", key: "", nullable: true },
+            { col: "capacity", dbType: "INT", key: "", nullable: true },
+        ]
+    },
+    {
+        name: "Application", table: "application", color: "#fb7185",
+        properties: [
+            { name: "ApplicationId", type: "int", key: "PK", nullable: false },
+            { name: "SuperId", type: "int?", key: "FK", nullable: true },
+            { name: "InternshipId", type: "int?", key: "FK", nullable: true },
+            { name: "StdId", type: "int?", key: "FK", nullable: true },
+            { name: "CompId", type: "int?", key: "FK", nullable: true },
+            { name: "Status", type: "sbyte?", nullable: true },
+        ],
+        navigation: [
+            { name: "Comp", type: "Company?", rel: "N:1" },
+            { name: "Internship", type: "InternshipOpportunity?", rel: "N:1" },
+            { name: "Std", type: "Student?", rel: "N:1" },
+            { name: "Super", type: "Supervisor?", rel: "N:1" },
+        ],
+        columns: [
+            { col: "application_id", dbType: "INT", key: "PK", nullable: false },
+            { col: "super_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "internship_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "std_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "comp_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "status", dbType: "TINYINT", key: "", nullable: true },
+        ]
+    },
+    {
+        name: "Report", table: "report", color: "#2dd4bf",
+        properties: [
+            { name: "ReportId", type: "int", key: "PK", nullable: false },
+            { name: "CompId", type: "int?", key: "FK", nullable: true },
+            { name: "SuperId", type: "int?", key: "FK", nullable: true },
+            { name: "Task", type: "string?", nullable: true },
+            { name: "Tools", type: "string?", nullable: true },
+            { name: "NumberOfHours", type: "int?", nullable: true },
+            { name: "WeekNumber", type: "int?", nullable: true },
+            { name: "StudentId", type: "int?", key: "FK", nullable: true },
+        ],
+        navigation: [
+            { name: "Comp", type: "Company?", rel: "N:1" },
+            { name: "Students", type: "ICollection<Student>", rel: "1:N" },
+            { name: "Super", type: "Supervisor?", rel: "N:1" },
+            { name: "Student", type: "Student?", rel: "N:1" },
+        ],
+        columns: [
+            { col: "report_id", dbType: "INT", key: "PK", nullable: false },
+            { col: "comp_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "super_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "task", dbType: "TEXT", key: "", nullable: true },
+            { col: "tools", dbType: "VARCHAR(255)", key: "", nullable: true },
+            { col: "number_of_hours", dbType: "INT", key: "", nullable: true },
+            { col: "week_number", dbType: "INT", key: "", nullable: true },
+            { col: "student_id", dbType: "INT", key: "FK", nullable: true },
+        ]
+    },
+    {
+        name: "Evaluation", table: "evaluation", color: "#c084fc",
+        properties: [
+            { name: "EvalId", type: "int", key: "PK", nullable: false },
+            { name: "StudentId", type: "int?", key: "FK", nullable: true },
+            { name: "CompId", type: "int?", key: "FK", nullable: true },
+            { name: "SuperId", type: "int?", key: "FK", nullable: true },
+            { name: "PerformanceLevel", type: "string?", nullable: true },
+            { name: "Responsibility", type: "string?", nullable: true },
+            { name: "Punctuality", type: "string?", nullable: true },
+            { name: "Accuracy", type: "string?", nullable: true },
+            { name: "Teamwork", type: "string?", nullable: true },
+            { name: "Adaptability", type: "string?", nullable: true },
+            { name: "SkillAcquisition", type: "string?", nullable: true },
+            { name: "OverallCompletion", type: "string?", nullable: true },
+            { name: "Comments", type: "string?", nullable: true },
+            { name: "CreatedAt", type: "DateTime?", nullable: true },
+        ],
+        navigation: [
+            { name: "Student", type: "Student?", rel: "N:1" },
+            { name: "Comp", type: "Company?", rel: "N:1" },
+            { name: "Super", type: "Supervisor?", rel: "N:1" },
+        ],
+        columns: [
+            { col: "eval_id", dbType: "INT AUTO_INCREMENT", key: "PK", nullable: false },
+            { col: "student_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "comp_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "super_id", dbType: "INT", key: "FK", nullable: true },
+            { col: "performance_level", dbType: "VARCHAR(255)", key: "", nullable: true },
+            { col: "responsibility", dbType: "VARCHAR(255)", key: "", nullable: true },
+            { col: "punctuality", dbType: "VARCHAR(255)", key: "", nullable: true },
+            { col: "accuracy", dbType: "VARCHAR(255)", key: "", nullable: true },
+            { col: "teamwork", dbType: "VARCHAR(255)", key: "", nullable: true },
+            { col: "adaptability", dbType: "VARCHAR(255)", key: "", nullable: true },
+            { col: "skill_acquisition", dbType: "VARCHAR(255)", key: "", nullable: true },
+            { col: "overall_completion", dbType: "VARCHAR(255)", key: "", nullable: true },
+            { col: "comments", dbType: "TEXT", key: "", nullable: true },
+            { col: "created_at", dbType: "DATETIME", key: "", nullable: true },
+        ]
+    }
+];
+
+// ═══════════════════════════════════════════════════════
+//  TAB SWITCHING
+// ═══════════════════════════════════════════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'er') requestAnimationFrame(drawER);
+    });
+});
+
+// ═══════════════════════════════════════════════════════
+//  CLASS STRUCTURE CARDS
+// ═══════════════════════════════════════════════════════
+function renderClassCards() {
+    const grid = document.getElementById('class-grid');
+    grid.innerHTML = entities.map(e => {
+        const propsHTML = e.properties.map(p => {
+            const badge = p.key === 'PK' ? '<span class="prop-badge pk">PK</span>' :
+                         p.key === 'FK' ? '<span class="prop-badge fk">FK</span>' : '';
+            return `<div class="class-prop">
+                ${badge}
+                <span class="prop-type">${p.type}</span>
+                <span class="prop-name">${p.name}</span>
+                ${p.nullable ? '<span class="prop-nullable">nullable</span>' : ''}
+            </div>`;
+        }).join('');
+        const navsHTML = e.navigation.map(n => {
+            return `<div class="class-prop">
+                <span class="prop-badge nav">NAV</span>
+                <span class="prop-type">${escapeHTML(n.type)}</span>
+                <span class="prop-name">${n.name}</span>
+            </div>`;
+        }).join('');
+        return `<div class="class-card">
+            <div class="class-card-header">
+                <div class="class-icon" style="background:${e.color}20; color:${e.color};">${e.name[0]}</div>
+                <div><h3>${e.name}</h3><div class="class-type">public partial class</div></div>
+            </div>
+            <div class="class-card-body">
+                <div class="class-section-title">Properties</div>
+                ${propsHTML}
+                ${e.navigation.length ? `<div class="class-section-title">Navigation Properties</div>${navsHTML}` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function escapeHTML(str) {
+    return str.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ═══════════════════════════════════════════════════════
+//  DATABASE SCHEMA TABLES
+// ═══════════════════════════════════════════════════════
+function renderDbTables() {
+    const grid = document.getElementById('db-grid');
+    grid.innerHTML = entities.map(e => {
+        const rowsHTML = e.columns.map(c => {
+            const keyBadge = c.key === 'PK' ? '<span class="key-icon pk-key">PK</span>' :
+                            c.key === 'FK' ? '<span class="key-icon fk-key">FK</span>' :
+                            c.key === 'UQ' ? '<span class="key-icon uq-key">UQ</span>' : '';
+            return `<tr>
+                <td>${c.col}</td>
+                <td>${c.dbType}</td>
+                <td>${keyBadge}</td>
+                <td>${c.nullable ? '<span class="nullable-yes">YES</span>' : '<span class="nullable-no">NOT NULL</span>'}</td>
+            </tr>`;
+        }).join('');
+        return `<div class="db-table-card">
+            <div class="db-table-header">
+                <div class="db-table-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                </div>
+                <h3>${e.table}</h3>
+                <span class="row-engine">InnoDB · utf8mb3</span>
+            </div>
+            <table class="db-schema-table">
+                <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Nullable</th></tr></thead>
+                <tbody>${rowsHTML}</tbody>
+            </table>
+        </div>`;
+    }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  ER DIAGRAM (Canvas Rendering)
+// ═══════════════════════════════════════════════════════
+const canvas = document.getElementById('er-canvas');
+const ctx = canvas.getContext('2d');
+let scale = 1, panX = 0, panY = 0, dragging = false, lastMouse = {x:0,y:0};
+let dpr = window.devicePixelRatio || 1;
+
+// ER Entity positions (manually laid out for clarity)
+const erEntities = [
+    { name: "User", x: 100, y: 120, color: "#5b8af5", attrs: ["user_id","email","password","role","college_id"] },
+    { name: "College", x: 680, y: 40, color: "#38bdf8", attrs: ["college_id","college_name","uni_name"] },
+    { name: "Supervisor", x: 220, y: 300, color: "#a78bfa", attrs: ["supervisor_id","full_name","super_department","college_id"] },
+    { name: "Student", x: 460, y: 240, color: "#34d399", attrs: ["student_id","full_name","gpa","st_department","resume","college_id","super_id","report_id"] },
+    { name: "Company", x: 180, y: 520, color: "#fb923c", attrs: ["company_id","company_name","location","contact_info","description"] },
+    { name: "Internship\nOpportunity", x: 440, y: 540, color: "#fbbf24", attrs: ["internship_id","title","description","deadline","requirements","capacity","is_closed","company_id","std_id","super_id"] },
+    { name: "Application", x: 730, y: 490, color: "#fb7185", attrs: ["application_id","status","comp_id","std_id","internship_id","super_id"] },
+    { name: "Report", x: 700, y: 310, color: "#2dd4bf", attrs: ["report_id","task","tools","number_of_hours","week_number","student_id","comp_id","super_id"] },
+    { name: "Evaluation", x: 780, y: 150, color: "#c084fc", attrs: ["eval_id","performance_level","responsibility","punctuality","accuracy","teamwork","adaptability","skill_acquisition","overall_completion","comments","created_at","student_id","comp_id","super_id"] },
+];
+
+const erRelationships = [
+    { from: "User", to: "Student", label: "Has Account" },
+    { from: "User", to: "Company", label: "Has Account" },
+    { from: "User", to: "Supervisor", label: "Has Account" },
+    { from: "User", to: "College", label: "Belongs To" },
+    { from: "Student", to: "College", label: "Enrolls" },
+    { from: "Supervisor", to: "College", label: "Belongs To" },
+    { from: "Supervisor", to: "Student", label: "Supervises" },
+    { from: "Company", to: "Internship\nOpportunity", label: "Posts" },
+    { from: "Student", to: "Application", label: "Submits App" },
+    { from: "Company", to: "Application", label: "Receives App" },
+    { from: "Internship\nOpportunity", to: "Application", label: "Has App" },
+    { from: "Student", to: "Report", label: "Submits Report" },
+    { from: "Company", to: "Report", label: "Signs Report" },
+    { from: "Supervisor", to: "Report", label: "Reviews Report" },
+    { from: "Company", to: "Evaluation", label: "Provides Eval" },
+    { from: "Student", to: "Evaluation", label: "Receives Eval" },
+    { from: "Supervisor", to: "Evaluation", label: "Monitors Eval" },
+];
+
+function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = parseInt(getComputedStyle(canvas).height) * dpr;
+    canvas.style.width = rect.width + 'px';
+    drawER();
+}
+
+function drawER() {
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = canvas.width / dpr, h = canvas.height / dpr;
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(panX + w * 0.04, panY + h * 0.02);
+    ctx.scale(scale, scale);
+
+    const entMap = {};
+    erEntities.forEach(e => { entMap[e.name] = e; });
+
+    // Draw relationships first (lines + diamond)
+    erRelationships.forEach(rel => {
+        const a = entMap[rel.from], b = entMap[rel.to];
+        if (!a || !b) return;
+        const ax = a.x + 50, ay = a.y + 18;
+        const bx = b.x + 50, by = b.y + 18;
+        const mx = (ax + bx) / 2, my = (ay + by) / 2;
+
+        // Line
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(bx, by);
+        ctx.strokeStyle = 'rgba(140,160,200,0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Diamond
+        const ds = 22;
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = '#1a5c3a';
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.rect(-ds / 2, -ds / 2, ds, ds);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Label on diamond
+        ctx.fillStyle = '#a5f3d0';
+        ctx.font = '500 8px Inter';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        // Offset label slightly above
+        ctx.fillText(rel.label, mx, my - ds / 2 - 8);
+    });
+
+    // Draw entities
+    erEntities.forEach(ent => {
+        const ex = ent.x, ey = ent.y;
+        const ew = 100, eh = 36;
+
+        // Entity rectangle
+        ctx.fillStyle = ent.color + '22';
+        ctx.strokeStyle = ent.color;
+        ctx.lineWidth = 2;
+        roundRect(ctx, ex, ey, ew, eh, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Entity name
+        ctx.fillStyle = '#eef1f8';
+        ctx.font = 'bold 11px Inter';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const lines = ent.name.split('\n');
+        if (lines.length === 1) {
+            ctx.fillText(ent.name, ex + ew / 2, ey + eh / 2);
+        } else {
+            ctx.font = 'bold 9px Inter';
+            ctx.fillText(lines[0], ex + ew / 2, ey + eh / 2 - 6);
+            ctx.fillText(lines[1], ex + ew / 2, ey + eh / 2 + 6);
+        }
+
+        // Attributes radiating outward
+        const attrs = ent.attrs;
+        const pkAttrs = attrs.filter(a => a.endsWith('_id') && a === attrs[0]);
+        const angleStart = -Math.PI * 0.6;
+        const angleSpan = Math.PI * 1.2;
+        attrs.forEach((attr, i) => {
+            const angle = attrs.length === 1 ? 0 : angleStart + (i / (attrs.length - 1)) * angleSpan;
+            const dist = 62 + (i % 2) * 12;
+            const ax = ex + ew / 2 + Math.cos(angle) * dist;
+            const ay = ey + eh / 2 + Math.sin(angle) * dist;
+
+            // Line to attribute
+            ctx.beginPath();
+            ctx.moveTo(ex + ew / 2, ey + eh / 2);
+            ctx.lineTo(ax, ay);
+            ctx.strokeStyle = 'rgba(140,160,200,0.18)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Attribute ellipse
+            const isPK = (i === 0 && attr.endsWith('_id'));
+            const isFK = (!isPK && attr.endsWith('_id'));
+            const rw = 34, rh = 11;
+            ctx.beginPath();
+            ctx.ellipse(ax, ay, rw, rh, 0, 0, Math.PI * 2);
+            if (isPK) {
+                ctx.fillStyle = 'rgba(251,191,36,0.15)';
+                ctx.strokeStyle = '#fbbf24';
+            } else if (isFK) {
+                ctx.fillStyle = 'rgba(56,189,248,0.1)';
+                ctx.strokeStyle = 'rgba(56,189,248,0.4)';
+            } else {
+                ctx.fillStyle = 'rgba(165,180,207,0.08)';
+                ctx.strokeStyle = 'rgba(165,180,207,0.25)';
+            }
+            ctx.lineWidth = 1;
+            ctx.fill();
+            ctx.stroke();
+
+            // Attribute name
+            ctx.fillStyle = isPK ? '#fbbf24' : isFK ? '#7dd3fc' : '#8b95b0';
+            ctx.font = (isPK ? 'bold ' : '') + '7.5px JetBrains Mono';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(attr, ax, ay);
+
+            // Underline PK
+            if (isPK) {
+                const tw = ctx.measureText(attr).width;
+                ctx.beginPath();
+                ctx.moveTo(ax - tw / 2, ay + 5);
+                ctx.lineTo(ax + tw / 2, ay + 5);
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+            }
+        });
+    });
+
+    ctx.restore();
+    ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+}
+
+// Pan & Zoom
+canvas.addEventListener('mousedown', e => { dragging = true; lastMouse = {x: e.clientX, y: e.clientY}; });
+canvas.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    panX += e.clientX - lastMouse.x;
+    panY += e.clientY - lastMouse.y;
+    lastMouse = {x: e.clientX, y: e.clientY};
+    drawER();
+});
+canvas.addEventListener('mouseup', () => dragging = false);
+canvas.addEventListener('mouseleave', () => dragging = false);
+canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.08 : 0.93;
+    scale *= factor;
+    scale = Math.max(0.3, Math.min(3, scale));
+    drawER();
+}, { passive: false });
+
+function erZoom(factor) { scale *= factor; scale = Math.max(0.3, Math.min(3, scale)); drawER(); }
+function erReset() { scale = 1; panX = 0; panY = 0; drawER(); }
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+renderClassCards();
+renderDbTables();
+window.addEventListener('resize', resizeCanvas);
+setTimeout(resizeCanvas, 50);
+
+// Intersection Observer for fade-in animations
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+        if (e.isIntersecting) { e.target.style.opacity = 1; e.target.style.transform = 'translateY(0)'; }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.class-card, .db-table-card, .stat-card').forEach(el => {
+    el.style.opacity = 0;
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+});
+</script>
+</body>
+</html>

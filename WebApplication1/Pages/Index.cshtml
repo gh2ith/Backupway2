@@ -1,0 +1,597 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Welcome to Bridgeway";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bridgeway — Your Bridge to the Future</title>
+    <meta name="description" content="Bridgeway connects students, universities, and companies through a seamless internship management platform." />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary: #f0e9de;
+            --primary-hover: #f0e9de;
+            --bg: #181713;
+            --surface: #181713;
+            --border: rgba(240, 233, 222, 0.14);
+            --text: #f0e9de;
+            --text-secondary: #cfc3b6;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: -0.01em;
+        }
+
+        .hero-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: var(--bg);
+        }
+
+        /* ===== TOP NAVBAR ===== */
+        .landing-nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 1.2rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.4s ease, backdrop-filter 0.4s ease, transform 0.35s ease;
+        }
+        .landing-nav.nav-hidden {
+            transform: translateY(-100%);
+        }
+        .landing-nav.scrolled {
+            background: rgba(9, 9, 11, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+        .landing-nav .brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 0.2rem;
+        }
+        .landing-nav .brand img {
+            height: 80px;
+            width: auto;
+            filter: grayscale(100%) brightness(200%);
+            opacity: 0.9;
+        }
+        .landing-nav .nav-login {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            background: transparent;
+        }
+        .landing-nav .nav-login:hover {
+            background: rgba(240, 233, 222, 0.14);
+            border-color: #292720;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 1.5rem 4rem;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            animation: fadeInDown 0.8s ease both;
+        }
+        .hero-badge .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #302d26;
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+        .hero h1 .gradient-word {
+            color: var(--text-secondary);
+        }
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.125rem);
+            color: var(--text-secondary);
+            max-width: 600px;
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+        .btn-primary-glow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: var(--bg);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-primary-glow:hover {
+            background: var(--primary-hover);
+        }
+        .btn-outline-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            color: var(--text);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-outline-ghost:hover {
+            border-color: #292720;
+            background: rgba(240, 233, 222, 0.14);
+        }
+
+        /* ===== SCROLL INDICATOR ===== */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            animation: fadeInUp 0.8s ease 1s both;
+        }
+        .scroll-text {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== FEATURES SECTION ===== */
+        .features {
+            position: relative;
+            z-index: 1;
+            padding: 6rem 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .section-label {
+            text-align: center;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+        .section-title {
+            text-align: center;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            margin-bottom: 4rem;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: border-color 0.2s ease;
+        }
+        .feature-card:hover {
+            border-color: #292720;
+        }
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 1.25rem;
+            background: #181713;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .feature-card h3 {
+            font-size: 1.125rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+
+        /* ===== STATS SECTION ===== */
+        .stats {
+            position: relative;
+            z-index: 1;
+            padding: 4rem 1.5rem 6rem;
+            max-width: 900px;
+            margin: 0 auto;
+            border-top: 1px solid var(--border);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+        .stat-item h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 500;
+            letter-spacing: -0.03em;
+            color: var(--text);
+        }
+        .stat-item p {
+            color: var(--text-secondary);
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+        }
+
+        /* ===== ROLES SECTION ===== */
+        .roles {
+            position: relative;
+            z-index: 1;
+            padding: 4rem 1.5rem 6rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+        .role-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2.5rem 1.5rem;
+            transition: border-color 0.2s ease;
+        }
+        .role-card:hover {
+            border-color: #292720;
+        }
+        .role-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin: 0 0 1.25rem 0;
+            background: #181713;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .role-card h3 {
+            font-size: 1.125rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .role-card p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ===== FINAL CTA ===== */
+        .cta-section {
+            position: relative;
+            z-index: 1;
+            padding: 6rem 1.5rem;
+            text-align: center;
+        }
+        .cta-card {
+            max-width: 700px;
+            margin: 0 auto;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4rem 2rem;
+        }
+        .cta-card h2 {
+            font-size: clamp(1.6rem, 3vw, 2rem);
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+        }
+        .cta-card p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        /* ===== FOOTER ===== */
+        .landing-footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 2rem 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @@keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @@keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== SCROLL REVEAL ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @@media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+            .hero { padding: 6rem 1.5rem 3rem; }
+            .landing-nav { padding: 1rem 1.2rem; }
+            .landing-nav .brand img { height: 50px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Photographic Background -->
+    <div class="hero-bg"></div>
+
+    <!-- Top Navigation -->
+    <nav class="landing-nav" id="landingNav">
+        <a href="/" class="brand">
+            <img src="/images/logo.png" alt="Bridgeway" style="filter: grayscale(100%) brightness(2) contrast(0.9); opacity: 0.9;" />
+        </a>
+        <a href="/Account/Login" class="nav-login">
+            <i class="bi bi-box-arrow-in-right"></i> Sign In
+        </a>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="university-info" style="display: flex; align-items: center; gap: 1.2rem; margin-bottom: 2rem; animation: fadeInDown 0.8s ease both; background: #181713; padding: 0.8rem 1.5rem; border-radius: 50px; border: 1px solid rgba(240, 233, 222, 0.14); backdrop-filter: blur(10px);">
+            <img src="/images/bau_logo.png" alt="Al-Balqa Applied University" style="height: 60px; width: auto; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));" />
+            <div style="text-align: left; border-left: 2px solid rgba(240, 233, 222, 0.14); padding-left: 1.2rem;">
+                <div style="font-size: 0.75rem; color: #f0e9de; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 0.2rem;">Graduation Project</div>
+                <div style="font-size: 1.1rem; font-weight: 700; color: #fff; line-height: 1.2;">Ghaith Amora</div>
+                <div style="font-size: 0.85rem; color: #cfc3b6; margin-top: 0.1rem;">Al-Balqa Applied University</div>
+            </div>
+        </div>
+
+        <div class="hero-badge">
+            <span class="dot"></span>
+            Internship Management Platform
+        </div>
+        <h1>
+            Your Bridge to<br />
+            <span class="gradient-word">the Future</span>
+        </h1>
+        <p class="hero-subtitle">
+            Bridgeway seamlessly connects students, universities, and companies —
+            making internship discovery, application, and management effortless.
+        </p>
+        <div class="hero-buttons">
+            <a href="/Account/Login" class="btn-primary-glow">
+                Get Started <i class="bi bi-arrow-right"></i>
+            </a>
+            <a href="#features" class="btn-outline-ghost">
+                <i class="bi bi-play-circle"></i> Learn More
+            </a>
+        </div>
+        <div class="scroll-indicator">
+            <div class="scroll-mouse"></div>
+            <span class="scroll-text">Scroll</span>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features">
+        <div class="section-label reveal">Why Bridgeway?</div>
+        <h2 class="section-title reveal">Everything you need, in one platform</h2>
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <div class="feature-icon" style="background: rgba(108,142,255,0.1); color: #6c8eff;">
+                    <i class="bi bi-search-heart"></i>
+                </div>
+                <h3>Smart Discovery</h3>
+                <p>Students browse curated internship opportunities matched to their skills, department, and career goals.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon" style="background: rgba(78,205,196,0.1); color: #4ecdc4;">
+                    <i class="bi bi-send-check"></i>
+                </div>
+                <h3>Seamless Applications</h3>
+                <p>Apply with one click. Track your application status in real-time from submission to approval.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon" style="background: rgba(240, 233, 222,0.1); color: #f0e9de;">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <h3>Progress Tracking</h3>
+                <p>Supervisors monitor intern performance, submit evaluations, and generate reports — all from one dashboard.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats reveal">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h2 id="counter-roles">4</h2>
+                <p>User Roles</p>
+            </div>
+            <div class="stat-item">
+                <h2>100%</h2>
+                <p>Cloud Based</p>
+            </div>
+            <div class="stat-item">
+                <h2>24/7</h2>
+                <p>Access Anywhere</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roles -->
+    <section class="roles">
+        <div class="section-label reveal">Built for Everyone</div>
+        <h2 class="section-title reveal">Four roles, one ecosystem</h2>
+        <div class="roles-grid">
+            <div class="role-card reveal">
+                <div class="role-icon" style="background: rgba(78,205,196,0.1); color: #4ecdc4;">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <h3>Students</h3>
+                <p>Browse opportunities, apply for internships, and track your progress.</p>
+            </div>
+            <div class="role-card reveal">
+                <div class="role-icon" style="background: rgba(255,107,107,0.1); color: #ff6b6b;">
+                    <i class="bi bi-building"></i>
+                </div>
+                <h3>Companies</h3>
+                <p>Post internships, review applicants, and manage your hiring pipeline.</p>
+            </div>
+            <div class="role-card reveal">
+                <div class="role-icon" style="background: rgba(108,142,255,0.1); color: #6c8eff;">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h3>Supervisors</h3>
+                <p>Monitor assigned students, submit evaluations, and track intern performance.</p>
+            </div>
+            <div class="role-card reveal">
+                <div class="role-icon" style="background: rgba(255,217,61,0.1); color: #ffd93d;">
+                    <i class="bi bi-cpu"></i>
+                </div>
+                <h3>Admins</h3>
+                <p>Full system oversight — manage users, posts, applications, and reports.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="cta-card reveal">
+            <h2>Ready to cross the bridge?</h2>
+            <p>Join Bridgeway today and take the first step toward your ideal internship experience.</p>
+            <a href="/Account/Login" class="btn-primary-glow">
+                Sign In Now <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <p>&copy; 2026 Bridgeway. Built for a better internship experience.</p>
+    </footer>
+
+    <script>
+        // Dynamic background initialized via CSS
+
+        // ===== Navbar scroll effect: hide on scroll down =====
+        let lastScrollY = 0;
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('landingNav');
+            const currentY = window.scrollY;
+            if (currentY > 100) {
+                nav.classList.add('nav-hidden');
+            } else {
+                nav.classList.remove('nav-hidden');
+            }
+            nav.classList.toggle('scrolled', currentY > 50);
+            lastScrollY = currentY;
+        });
+
+        // ===== Scroll Reveal =====
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), i * 100);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>

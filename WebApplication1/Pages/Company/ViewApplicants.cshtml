@@ -42,17 +42,21 @@
                                 <td>@(app.Std?.StDepartment ?? "N/A")</td>
                                 <td>@(app.Std?.Gpa?.ToString("F1") ?? "N/A")</td>
                                 <td>
-                                    @if (app.Status == 0)
+                                    @if (app.Status == 1)
                                     {
-                                        <span class="badge-pending">Pending</span>
+                                        <span class="badge-approved">Accepted</span>
                                     }
-                                    else if (app.Status == 1)
+                                    else if (app.Status == 3)
                                     {
-                                        <span class="badge-approved">Approved</span>
+                                        <span class="badge-rejected">Terminated</span>
+                                    }
+                                    else if (app.Status == 2)
+                                    {
+                                        <span class="badge-rejected">Rejected</span>
                                     }
                                     else
                                     {
-                                        <span class="badge-rejected">Rejected</span>
+                                        <span class="badge-pending">Pending</span>
                                     }
                                 </td>
                             </tr>
@@ -70,7 +74,7 @@
         }
 
         <div class="glass-card mt-3" style="border-color:#222;font-size:0.85rem;color:#777;">
-            <i class="bi bi-info-circle"></i> Application approvals are handled by the <strong style="color:#ccc;">Supervisor</strong>. You will see the status updates here.
+            <i class="bi bi-check-circle"></i> Applications are <strong style="color:#34d399;">automatically accepted</strong>. The <strong style="color:#ccc;">Admin</strong> will assign a supervisor to each student.
         </div>
     </div>
 </div>

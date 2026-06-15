@@ -178,17 +178,17 @@
                                                     <span class="badge" style="background: rgba(240, 233, 222,0.1); color:#ccc;">@(app.Std?.Gpa?.ToString("F1") ?? "N/A")</span>
                                                 </td>
                                                 <td>
-                                                    @if (app.Status == 0)
+                                                    @if (app.Status == 1)
                                                     {
-                                                        <span class="badge-pending"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+                                                        <span class="badge-approved"><i class="bi bi-check-circle-fill me-1"></i>Accepted</span>
                                                     }
-                                                    else if (app.Status == 1)
+                                                    else if (app.Status == 3)
                                                     {
-                                                        <span class="badge-approved"><i class="bi bi-check-circle-fill me-1"></i>Approved</span>
+                                                        <span class="badge-rejected"><i class="bi bi-x-circle-fill me-1"></i>Terminated</span>
                                                     }
                                                     else
                                                     {
-                                                        <span class="badge-rejected"><i class="bi bi-x-circle-fill me-1"></i>Rejected</span>
+                                                        <span class="badge-pending"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
                                                     }
                                                 </td>
                                             </tr>
@@ -212,8 +212,8 @@
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-info-circle-fill me-3 fs-4" style="color:#f0e9de;"></i>
                                 <div>
-                                    <h6 class="mb-1" style="color:#fff; font-size:0.95rem;">Approval Process</h6>
-                                    <p class="mb-0" style="color:#aaa; font-size:0.85rem;">Once you post an internship, the university <strong style="color:#f0e9de;">Supervisor</strong> handles all student approvals and rejections.</p>
+                                    <h6 class="mb-1" style="color:#fff; font-size:0.95rem;">Auto-Accepted</h6>
+                                    <p class="mb-0" style="color:#aaa; font-size:0.85rem;">All student applications are <strong style="color:#34d399;">automatically accepted</strong>. The university <strong style="color:#f0e9de;">Admin</strong> will assign a supervisor to each student.</p>
                                 </div>
                             </div>
                         </div>

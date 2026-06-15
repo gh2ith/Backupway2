@@ -8,9 +8,10 @@
 // Think of it as a "join" between Student and InternshipOpportunity.
 //
 // STATUS VALUES:
-//   null = Pending (waiting for company to review)
-//   1    = Approved (student was accepted)
-//   0    = Rejected (student was not accepted)
+//   1    = Accepted (auto-accepted when student applies)
+//   2    = Rejected (admin rejected)
+//   3    = Terminated (admin terminated the internship)
+//   0    = Pending (legacy — should not occur in new flow)
 // ============================================================
 
 namespace WebApplication1.Models;
@@ -32,7 +33,7 @@ public partial class Application
     // Foreign Key — which company owns the internship post
     public int? CompId { get; set; }
 
-    // The application's status: null=Pending, 1=Approved, 0=Rejected
+    // The application's status: 1=Accepted (auto), 2=Rejected, 3=Terminated, 0=Pending (legacy)
     public sbyte? Status { get; set; }
 
     // ===== NAVIGATION PROPERTIES =====

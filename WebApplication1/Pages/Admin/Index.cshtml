@@ -73,7 +73,7 @@
 
         <!-- Stats Cards Row 2 -->
         <div class="row mb-5">
-            <div class="col-md-4 mb-3">
+            <div class="col-md-6 mb-3">
                 <div class="premium-card text-center p-4 admin-card" onclick="showDetail('posts')">
                     <div class="mx-auto mb-3" style="width: 48px; height: 48px; background: #292720; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(240, 233, 222, 0.1);">
                         <i class="bi bi-briefcase" style="font-size:1.25rem; color:#f0e9de;"></i>
@@ -82,22 +82,13 @@
                     <small style="color:#cfc3b6; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px;">Internship Posts</small>
                 </div>
             </div>
-            <div class="col-md-4 mb-3">
-                <div class="premium-card text-center p-4 admin-card" onclick="showDetail('pending')">
-                    <div class="mx-auto mb-3" style="width: 48px; height: 48px; background: #292720; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(240, 233, 222, 0.1);">
-                        <i class="bi bi-clock" style="font-size:1.25rem; color:#f0e9de;"></i>
-                    </div>
-                    <h3 style="color:#f0e9de; font-weight: 600; margin:0;">@Model.PendingApplications</h3>
-                    <small style="color:#cfc3b6; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px;">Pending Applications</small>
-                </div>
-            </div>
-            <div class="col-md-4 mb-3">
+            <div class="col-md-6 mb-3">
                 <div class="premium-card text-center p-4 admin-card" onclick="showDetail('approved')">
                     <div class="mx-auto mb-3" style="width: 48px; height: 48px; background: #292720; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(240, 233, 222, 0.1);">
                         <i class="bi bi-check-lg" style="font-size:1.25rem; color:#f0e9de;"></i>
                     </div>
                     <h3 style="color:#f0e9de; font-weight: 600; margin:0;">@Model.ApprovedApplications</h3>
-                    <small style="color:#cfc3b6; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px;">Approved Applications</small>
+                    <small style="color:#cfc3b6; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px;">Accepted Applications</small>
                 </div>
             </div>
 
@@ -388,52 +379,6 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-
-        <!-- Pending Applications -->
-        <div id="detail-pending" class="detail-panel premium-card p-4" style="display:none; animation: fadeIn 0.3s ease;">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 style="color:#f0e9de; font-weight: 600; margin:0;">Pending Applications</h5>
-                <button class="btn btn-sm text-secondary" onclick="document.getElementById('detail-pending').style.display='none'"><i class="bi bi-x-lg"></i></button>
-            </div>
-            @{ var pendingApps = Model.Applications.Where(a => a.Status == 0).ToList(); }
-            @if (pendingApps.Any())
-            {
-                <div class="premium-table-container shadow-sm">
-                    <table class="table-custom mb-0">
-                        <thead><tr><th>ID</th><th>Student</th><th>Position</th><th>Company</th><th>Actions</th></tr></thead>
-                        <tbody>
-                            @foreach (var a in pendingApps)
-                            {
-                                <tr>
-                                    <td style="color:#f0e9de;">@a.ApplicationId</td>
-                                    <td>@(a.Std?.FullName ?? "Unknown")</td>
-                                    <td>@(a.Internship?.Title ?? "N/A")</td>
-                                    <td>@(a.Comp?.CompanyName ?? "N/A")</td>
-                                    <td>
-                                        <div class="d-flex gap-2">
-                                            <form method="post" asp-page-handler="ApproveApplication" class="m-0 p-0">
-                                                <input type="hidden" name="applicationId" value="@a.ApplicationId" />
-                                                <button type="submit" class="btn btn-sm" style="background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.2); font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 6px;"><i class="bi bi-check-lg me-1"></i>Approve</button>
-                                            </form>
-                                            <form method="post" asp-page-handler="RejectApplication" class="m-0 p-0">
-                                                <input type="hidden" name="applicationId" value="@a.ApplicationId" />
-                                                <button type="submit" class="btn btn-sm" style="background: rgba(240, 233, 222, 0.06); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2); font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 6px;"><i class="bi bi-x-lg me-1"></i>Reject</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            }
-            else
-            {
-                <div class="text-center py-4">
-                    <p style="color:#777; margin:0;">No pending applications.</p>
-                </div>
-            }
         </div>
 
         <!-- Approved Applications -->

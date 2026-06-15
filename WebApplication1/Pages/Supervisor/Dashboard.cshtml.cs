@@ -19,9 +19,6 @@ namespace WebApplication1.Pages.Supervisor
 
         public Models.Supervisor? SupervisorInfo { get; set; }
         public List<Models.Student> AssignedStudents { get; set; } = new();
-        public List<Application> PendingApplications { get; set; } = new();
-        public List<Application> ApprovedApplications { get; set; } = new();
-        public List<Application> AllApplications { get; set; } = new();
         public List<Report> Reports { get; set; } = new();
 
         // Computed stats
@@ -64,67 +61,6 @@ namespace WebApplication1.Pages.Supervisor
                     .Where(r => r.SuperId == SupervisorInfo.SupervisorId)
                     .ToListAsync();
             }
-
-            // Load pending applications (supervisor can review)
-            PendingApplications = await _context.Applications
-                .Include(a => a.Std)
-                .Include(a => a.Comp)
-                .Include(a => a.Internship)
-                .Where(a => a.Status == 0)
-                .ToListAsync();
-
-            // Load approved applications
-            ApprovedApplications = await _context.Applications
-                .Include(a => a.Std)
-                .Include(a => a.Comp)
-                .Include(a => a.Internship)
-                .Where(a => a.Status == 1)
-                .ToListAsync();
-
-            // All applications for the applications tab
-            AllApplications = await _context.Applications
-                .Include(a => a.Std)
-                .Include(a => a.Comp)
-                .Include(a => a.Internship)
-                .ToListAsync();
-        }
-
-        public async Task<IActionResult> OnPostAcceptAsync(int applicationId)
-        {
-            var app = await _context.Applications.FindAsync(applicationId);
-            if (app != null)
-            {
-                app.Status = 1; // Approved
-
-                // Also assign the student to this supervisor
-                var email = User.Identity?.Name;
-                var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-                if (user != null && app.StdId.HasValue)
-                {
-                    var student = await _context.Students.FindAsync(app.StdId.Value);
-                    if (student != null)
-                    {
-                        student.SuperId = user.UserId;
-                    }
-                    app.SuperId = user.UserId;
-                }
-
-                await _context.SaveChangesAsync();
-                SuccessMessage = "Application approved successfully.";
-            }
-            return RedirectToPage();
-        }
-
-        public async Task<IActionResult> OnPostRejectAsync(int applicationId)
-        {
-            var app = await _context.Applications.FindAsync(applicationId);
-            if (app != null)
-            {
-                app.Status = 2; // Rejected
-                await _context.SaveChangesAsync();
-                SuccessMessage = "Application rejected.";
-            }
-            return RedirectToPage();
         }
 
         public async Task<IActionResult> OnPostUnassignStudentAsync(int studentId)

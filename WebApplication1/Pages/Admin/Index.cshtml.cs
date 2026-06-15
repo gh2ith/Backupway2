@@ -24,7 +24,6 @@ namespace WebApplication1.Pages.Admin
         public int TotalUsers { get; set; }
         public int TotalPosts { get; set; }
         public int TotalApplications { get; set; }
-        public int PendingApplications { get; set; }
         public int ApprovedApplications { get; set; }
 
         // Detail lists
@@ -68,7 +67,6 @@ namespace WebApplication1.Pages.Admin
             TotalSupervisors = Supervisors.Count;
             TotalPosts = Posts.Count;
             TotalApplications = Applications.Count;
-            PendingApplications = Applications.Count(a => a.Status == 0);
             ApprovedApplications = Applications.Count(a => a.Status == 1);
         }
 
@@ -304,34 +302,5 @@ namespace WebApplication1.Pages.Admin
             return RedirectToPage();
         }
 
-        // ──────── APPROVE APPLICATION ────────
-        public async Task<IActionResult> OnPostApproveApplicationAsync(int applicationId)
-        {
-            var application = await _context.Applications
-                .Include(a => a.Std).Include(a => a.Internship)
-                .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
-            if (application == null) { ErrorMessage = "Application not found."; return RedirectToPage(); }
-
-            application.Status = 1;
-            await _context.SaveChangesAsync();
-
-            SuccessMessage = $"Application for {application.Std?.FullName ?? "student"} approved.";
-            return RedirectToPage();
-        }
-
-        // ──────── REJECT APPLICATION ────────
-        public async Task<IActionResult> OnPostRejectApplicationAsync(int applicationId)
-        {
-            var application = await _context.Applications
-                .Include(a => a.Std).Include(a => a.Internship)
-                .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
-            if (application == null) { ErrorMessage = "Application not found."; return RedirectToPage(); }
-
-            application.Status = 2;
-            await _context.SaveChangesAsync();
-
-            SuccessMessage = $"Application for {application.Std?.FullName ?? "student"} rejected.";
-            return RedirectToPage();
-        }
     }
 }

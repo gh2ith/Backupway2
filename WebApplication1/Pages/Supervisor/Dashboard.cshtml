@@ -28,7 +28,7 @@
 
         <!-- Stats Cards Row -->
         <div class="row mb-4">
-            <div class="col-md-3 mb-3">
+            <div class="col-md-4 mb-3">
                 <div class="premium-card text-center p-4 admin-card" onclick="showSection('students-section')">
                     <div class="stat-icon-circle mx-auto mb-3" style="width: 56px; height: 56px; background: rgba(78,205,196,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                         <i class="bi bi-people-fill" style="font-size:1.5rem; color:#4ecdc4;"></i>
@@ -37,7 +37,7 @@
                     <small style="color:#a0a0a0; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px;">Assigned Students</small>
                 </div>
             </div>
-            <div class="col-md-3 mb-3">
+            <div class="col-md-4 mb-3">
                 <div class="premium-card text-center p-4 admin-card" onclick="showSection('reports-section')">
                     <div class="stat-icon-circle mx-auto mb-3" style="width: 56px; height: 56px; background: rgba(52,211,153,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                         <i class="bi bi-journal-check" style="font-size:1.5rem; color:#34d399;"></i>
@@ -46,7 +46,7 @@
                     <small style="color:#a0a0a0; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px;">Reports Submitted</small>
                 </div>
             </div>
-            <div class="col-md-3 mb-3">
+            <div class="col-md-4 mb-3">
                 <div class="premium-card text-center p-4 admin-card">
                     <div class="stat-icon-circle mx-auto mb-3" style="width: 56px; height: 56px; background: rgba(255,107,107,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                         <i class="bi bi-exclamation-triangle-fill" style="font-size:1.5rem; color:#ff6b6b;"></i>
@@ -54,16 +54,6 @@
                     <h2 style="color:#fff; font-weight: 700; margin:0;">@Model.ReportsMissingCount</h2>
                     <small style="color:#a0a0a0; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px;">Reports Missing</small>
                 </div>
-            </div>
-            <div class="col-md-3 mb-3">
-                <div class="premium-card text-center p-4 admin-card" onclick="showSection('applications-section')">
-                    <div class="stat-icon-circle mx-auto mb-3" style="width: 56px; height: 56px; background: rgba(245,158,11,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                        <i class="bi bi-hourglass-split" style="font-size:1.5rem; color:#f59e0b;"></i>
-                    </div>
-                    <h2 style="color:#fff; font-weight: 700; margin:0;">@Model.PendingApplications.Count</h2>
-                    <small style="color:#a0a0a0; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px;">Pending Reviews</small>
-                </div>
-            </div>
         </div>
 
 
@@ -92,17 +82,13 @@
                         </div>
                         <hr class="divider" />
                         <div class="row">
-                            <div class="col-4 text-center">
+                            <div class="col-6 text-center">
                                 <h4 style="color:#4ecdc4; font-weight:700; margin:0;">@Model.AssignedStudentCount</h4>
                                 <small style="color:#888;">Students</small>
                             </div>
-                            <div class="col-4 text-center">
+                            <div class="col-6 text-center">
                                 <h4 style="color:#34d399; font-weight:700; margin:0;">@Model.ReportsSubmittedCount</h4>
                                 <small style="color:#888;">Reports</small>
-                            </div>
-                            <div class="col-4 text-center">
-                                <h4 style="color:#f59e0b; font-weight:700; margin:0;">@Model.PendingApplications.Count</h4>
-                                <small style="color:#888;">Pending</small>
                             </div>
                         </div>
                     </div>
@@ -164,115 +150,6 @@
                     <p style="color:#666; font-size:0.9rem; margin:0;">Students will appear here once the admin assigns them to you.</p>
                 </div>
             }
-        </div>
-
-        <!-- APPLICATIONS SECTION -->
-        <div id="applications-section" class="detail-panel premium-card p-4 mb-4" style="display:none;">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 style="color:#fff; font-weight: 600; margin:0;"><i class="bi bi-clipboard-check me-2" style="color:#f59e0b;"></i>Applications</h5>
-                <button class="btn btn-sm text-secondary" onclick="hideSection('applications-section')"><i class="bi bi-x-lg"></i></button>
-            </div>
-
-            <!-- Sub-tabs -->
-            <ul class="nav nav-tabs mb-4" role="tablist" style="border-bottom: 1px solid rgba(240, 233, 222,0.15);">
-                <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-pending" type="button" style="background:transparent; color:#fff; font-weight:500; border:none; border-bottom: 2px solid #f59e0b;">Pending <span class="badge ms-1" style="background: rgba(245,158,11,0.2); color:#f59e0b;">@Model.PendingApplications.Count</span></button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-approved" type="button" style="background:transparent; color:#777; font-weight:500; border:none;">Approved <span class="badge ms-1" style="background: rgba(52,211,153,0.15); color:#34d399;">@Model.ApprovedApplications.Count</span></button></li>
-                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-all" type="button" style="background:transparent; color:#777; font-weight:500; border:none;">All</button></li>
-            </ul>
-
-            <div class="tab-content">
-                <!-- Pending Tab -->
-                <div class="tab-pane fade show active" id="tab-pending">
-                    @if (Model.PendingApplications.Any())
-                    {
-                        <div class="premium-table-container shadow-sm" style="overflow: visible;">
-                            <table class="table-custom mb-0">
-                                <thead><tr><th>Student</th><th>Company</th><th>Position</th><th>GPA</th><th>Actions</th></tr></thead>
-                                <tbody>
-                                    @foreach (var app in Model.PendingApplications)
-                                    {
-                                        <tr>
-                                            <td style="color:#fff; font-weight:500;">@(app.Std?.FullName ?? "Unknown")</td>
-                                            <td><i class="bi bi-building me-2 text-secondary"></i>@(app.Comp?.CompanyName ?? "N/A")</td>
-                                            <td>@(app.Internship?.Title ?? "N/A")</td>
-                                            <td><span class="badge" style="background: rgba(255,255,255,0.1); color:#ccc;">@(app.Std?.Gpa?.ToString("F1") ?? "N/A")</span></td>
-                                            <td>
-                                                <div class="d-flex gap-2">
-                                                    <form method="post" asp-page-handler="Accept"><input type="hidden" name="applicationId" value="@app.ApplicationId" /><button type="submit" class="btn btn-sm" style="background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.2); border-radius: 8px; font-size: 0.75rem; padding: 0.3rem 0.7rem;"><i class="bi bi-check-lg me-1"></i>Approve</button></form>
-                                                    <form method="post" asp-page-handler="Reject"><input type="hidden" name="applicationId" value="@app.ApplicationId" /><button type="submit" class="btn btn-sm" style="background: rgba(255,107,107,0.1); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2); border-radius: 8px; font-size: 0.75rem; padding: 0.3rem 0.7rem;"><i class="bi bi-x-lg me-1"></i>Reject</button></form>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="text-center py-5"><div class="premium-icon-box mx-auto mb-3" style="width: 64px; height: 64px; background: rgba(240, 233, 222,0.05); border: 1px dashed rgba(240, 233, 222,0.15);"><i class="bi bi-check-circle" style="color:#555; background: none; -webkit-text-fill-color: #555;"></i></div><h6 style="color:#aaa;">You're all caught up!</h6><p style="color:#666; font-size:0.9rem; margin:0;">No pending applications to review.</p></div>
-                    }
-                </div>
-
-                <!-- Approved Tab -->
-                <div class="tab-pane fade" id="tab-approved">
-                    @if (Model.ApprovedApplications.Any())
-                    {
-                        <div class="premium-table-container shadow-sm">
-                            <table class="table-custom mb-0">
-                                <thead><tr><th>Student</th><th>Company</th><th>Position</th><th>Status</th></tr></thead>
-                                <tbody>
-                                    @foreach (var app in Model.ApprovedApplications)
-                                    {
-                                        <tr>
-                                            <td style="color:#fff; font-weight:500;"><img src="https://ui-avatars.com/api/?name=@(app.Std?.FullName?.Replace(" ", "+") ?? "S")&background=141420&color=34d399&size=28" class="rounded-circle me-2" width="28" height="28" />@(app.Std?.FullName ?? "Unknown")</td>
-                                            <td><i class="bi bi-building me-2 text-secondary"></i>@(app.Comp?.CompanyName ?? "N/A")</td>
-                                            <td>@(app.Internship?.Title ?? "N/A")</td>
-                                            <td><span class="badge-approved"><i class="bi bi-check-circle-fill me-1"></i>Approved</span></td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="text-center py-5"><h6 style="color:#aaa;">No approved applications yet.</h6></div>
-                    }
-                </div>
-
-                <!-- All Tab -->
-                <div class="tab-pane fade" id="tab-all">
-                    @if (Model.AllApplications.Any())
-                    {
-                        <div class="premium-table-container shadow-sm">
-                            <table class="table-custom mb-0">
-                                <thead><tr><th>ID</th><th>Student</th><th>Company</th><th>Position</th><th>Status</th></tr></thead>
-                                <tbody>
-                                    @foreach (var app in Model.AllApplications)
-                                    {
-                                        <tr>
-                                            <td style="color:#fff;">@app.ApplicationId</td>
-                                            <td>@(app.Std?.FullName ?? "Unknown")</td>
-                                            <td>@(app.Comp?.CompanyName ?? "N/A")</td>
-                                            <td>@(app.Internship?.Title ?? "N/A")</td>
-                                            <td>
-                                                @if (app.Status == 0) { <span class="badge" style="background: rgba(245,158,11,0.1); color: #f59e0b;">Pending</span> }
-                                                else if (app.Status == 1) { <span class="badge-approved"><i class="bi bi-check-circle-fill me-1"></i>Approved</span> }
-                                                else { <span class="badge" style="background: rgba(255,107,107,0.1); color: #ff6b6b;">Rejected</span> }
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="text-center py-5"><h6 style="color:#aaa;">No applications found.</h6></div>
-                    }
-                </div>
-            </div>
         </div>
 
         <!-- REPORTS SECTION -->

@@ -86,7 +86,7 @@ namespace WebApplication1.Pages.Student
             
             if (hasActiveApplication) 
             {
-                ErrorMessage = "You already have an active application. You must wait for the supervisor's decision before applying to another internship.";
+                ErrorMessage = "You already have an active application. You cannot apply to another internship while one is active.";
                 return RedirectToPage();
             }
 
@@ -99,7 +99,7 @@ namespace WebApplication1.Pages.Student
                 StdId = student.StudentId,
                 InternshipId = internshipId,
                 CompId = post.CompanyId,
-                Status = 0 // Pending
+                Status = 1 // Auto-accepted
             };
 
             _context.Applications.Add(application);
